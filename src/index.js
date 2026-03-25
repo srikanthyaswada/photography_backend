@@ -14,7 +14,8 @@ const cinematicWeddingRoutes = require("./admin/routes/cinematic_wedding-routes"
 const newbornShootRoutes = require("./admin/routes/newborn_shoot_routes");
 const productLaunchesRoutes = require("./admin/routes/product_launches_routes");
 const galleryRoutes = require("./admin/routes/gallery_routes");
-const packagesRoutes=require("./admin/routes/packages_routes")
+const packagesRoutes=require("./admin/routes/packages_routes");
+const quotationRoutes=require("./admin/routes/quote_routes")
 
 connectdb();
 const app = express();
@@ -39,6 +40,7 @@ app.use("/newbornShoot", newbornShootRoutes);
 app.use("/productLaunches", productLaunchesRoutes);
 app.use("/gallery", galleryRoutes);
 app.use("/packages",packagesRoutes);
+app.use("/quotations",quotationRoutes)
 const port = process.env.PORT || 3007;
 app.listen(port, () => {
   console.log("server started at", port);

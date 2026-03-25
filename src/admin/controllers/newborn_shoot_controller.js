@@ -2,20 +2,23 @@ const newborn = require("../models/new_born_model");
 
 const createNewbornEvent = async (req, res) => {
   try {
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
-    const images = req.files?.images?.map((file) => file.path) || [];
-    const videos = req.files?.videos?.map((file) => file.path) || [];
+    const images =
+      req.files?.images?.map((file) =>
+        file.path.replace(/\\/g, "/")
+      ) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    const videos =
+      req.files?.videos?.map((file) =>
+        file.path.replace(/\\/g, "/")
+      ) || [];
 
     const newEvent = await newborn.create({
-      eventType,
+      eventType_id,
       images,
       videos,
       admin_id,
-      packages: parsedPackages || [],
     });
 
     res.status(201).json({
@@ -24,7 +27,7 @@ const createNewbornEvent = async (req, res) => {
       data: newEvent,
     });
   } catch (err) {
-    console.log("Error uploading event:", err);
+    console.error("Error uploading newborn event:", err);
     res.status(500).json({
       success: false,
       error: err.message,
@@ -36,9 +39,8 @@ const getAllNewbornEvents = async (req, res) => {
   try {
     const events = await newborn
       .find()
-      .populate("eventType")
-      .populate("admin_id")
-      
+      .populate("eventType_id")
+      .populate("admin_id");
 
     res.status(200).json({
       success: true,
@@ -46,18 +48,15 @@ const getAllNewbornEvents = async (req, res) => {
       data: events,
     });
   } catch (err) {
-    console.log("Error fetching events:", err);
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error fetching newborn events:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 
 const updateNewbornEvent = async (req, res) => {
   try {
     const { id } = req.params;
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
     const event = await newborn.findById(id);
     if (!event) {
@@ -67,32 +66,33 @@ const updateNewbornEvent = async (req, res) => {
       });
     }
 
-    const images = req.files?.images
-      ? req.files.images.map((file) => file.path)
-      : event.images;
+    const newImages =
+      req.files?.images?.map((file) =>
+        file.path.replace(/\\/g, "/")
+      ) || [];
 
-    const videos = req.files?.videos
-      ? req.files.videos.map((file) => file.path)
-      : event.videos;
+    const newVideos =
+      req.files?.videos?.map((file) =>
+        file.path.replace(/\\/g, "/")
+      ) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    
+    event.images = newImages.length > 0 ? newImages : event.images;
+    event.videos = newVideos.length > 0 ? newVideos : event.videos;
 
-    event.eventType = eventType || event.eventType;
+   
+    event.eventType_id = eventType_id || event.eventType_id;
     event.admin_id = admin_id || event.admin_id;
-    event.images = images;
-    event.videos = videos;
-    event.packages = parsedPackages || event.packages;
 
     await event.save();
 
     res.status(200).json({
       success: true,
-      message: "Event updated successfully",
+      message: "Newborn event updated successfully",
       data: event,
     });
   } catch (err) {
-    console.log("Error updating event:", err);
+    console.error("Error updating newborn event:", err);
     res.status(500).json({ success: false, error: err.message });
   }
 };
@@ -118,11 +118,8 @@ const deleteNewbornEvent = async (req, res) => {
       data: deletedEvent,
     });
   } catch (err) {
-    console.log("Error deleting event:", err);
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error deleting newborn event:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 

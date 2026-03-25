@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const BirthdaySchema = new mongoose.Schema(
   {
-    eventType: {
+    eventType_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "eventType",
       required: true,
@@ -19,23 +19,23 @@ const BirthdaySchema = new mongoose.Schema(
       enum: ["active", "inactive"],
       default: "active",
     },
-     packages: [
-    {
-      title: {
-        type: String,
-        required: true
-      },
-      price: {
-        type: Number,
-        required: true
-      },
-      features: [
-        {
-          type: String
-        }
-      ]
-    }
-  ]
+  //    packages: [
+  //   {
+  //     title: {
+  //       type: String,
+  //       required: true
+  //     },
+  //     price: {
+  //       type: Number,
+  //       required: true
+  //     },
+  //     features: [
+  //       {
+  //         type: String
+  //       }
+  //     ]
+  //   }
+  // ]
 
   },
   { timestamps: true },

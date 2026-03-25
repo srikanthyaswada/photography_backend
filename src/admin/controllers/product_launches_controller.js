@@ -2,20 +2,19 @@ const product = require("../models/product_launches_model");
 
 const createProductEvent = async (req, res) => {
   try {
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
-    const images = req.files?.images?.map((file) => file.path) || [];
-    const videos = req.files?.videos?.map((file) => file.path) || [];
+    const images =
+      req.files?.images?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    const videos =
+      req.files?.videos?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
     const newEvent = await product.create({
-      eventType,
+      eventType_id,
       images,
       videos,
       admin_id,
-      packages: parsedPackages || [],
     });
 
     res.status(201).json({
@@ -24,7 +23,7 @@ const createProductEvent = async (req, res) => {
       data: newEvent,
     });
   } catch (err) {
-    console.log("Error uploading event:", err);
+    console.error("Error uploading product event:", err);
     res.status(500).json({
       success: false,
       error: err.message,
@@ -36,9 +35,8 @@ const getAllProductEvents = async (req, res) => {
   try {
     const events = await product
       .find()
-      .populate("eventType")
-      .populate("admin_id")
-      
+      .populate("eventType_id")
+      .populate("admin_id");
 
     res.status(200).json({
       success: true,
@@ -46,17 +44,15 @@ const getAllProductEvents = async (req, res) => {
       data: events,
     });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error fetching product events:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 
 const updateProductEvent = async (req, res) => {
   try {
     const { id } = req.params;
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
     const event = await product.findById(id);
     if (!event) {
@@ -66,32 +62,28 @@ const updateProductEvent = async (req, res) => {
       });
     }
 
-    const images = req.files?.images
-      ? req.files.images.map((file) => file.path)
-      : event.images;
+    const newImages =
+      req.files?.images?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
-    const videos = req.files?.videos
-      ? req.files.videos.map((file) => file.path)
-      : event.videos;
+    const newVideos =
+      req.files?.videos?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    // Replace only if new files exist
+    event.images = newImages.length > 0 ? newImages : event.images;
+    event.videos = newVideos.length > 0 ? newVideos : event.videos;
 
-    event.eventType = eventType || event.eventType;
+    event.eventType_id = eventType_id || event.eventType_id;
     event.admin_id = admin_id || event.admin_id;
-    event.images = images;
-    event.videos = videos;
-    event.packages = parsedPackages || event.packages;
 
     await event.save();
 
     res.status(200).json({
       success: true,
-      message: "Event updated successfully",
+      message: "Product event updated successfully",
       data: event,
     });
   } catch (err) {
-    console.log("Error updating event:", err);
+    console.error("Error updating product event:", err);
     res.status(500).json({ success: false, error: err.message });
   }
 };
@@ -101,7 +93,7 @@ const deleteProductEvent = async (req, res) => {
     const deletedEvent = await product.findByIdAndUpdate(
       req.params.id,
       { status: "inactive" },
-      { new: true }
+      { new: true },
     );
 
     if (!deletedEvent) {
@@ -117,10 +109,8 @@ const deleteProductEvent = async (req, res) => {
       data: deletedEvent,
     });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error deleting product event:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 

@@ -2,20 +2,22 @@ const traditional = require("../models/traditional_wedding_model");
 
 const traditionalEvent = async (req, res) => {
   try {
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id} = req.body;
 
-    const images = req.files?.images?.map((file) => file.path) || [];
-    const videos = req.files?.videos?.map((file) => file.path) || [];
+    const images =
+      req.files?.images?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    const videos =
+      req.files?.videos?.map((file) => file.path.replace(/\\/g, "/")) || [];
+
+   
 
     const newEvent = new traditional({
-      eventType,
+      eventType_id,
       images,
       videos,
       admin_id,
-      packages: parsedPackages || [],
+     
     });
 
     await newEvent.save();
@@ -34,7 +36,7 @@ const getAllTraditional = async (req, res) => {
   try {
     const events = await traditional
       .find()
-      .populate("eventType")
+      .populate("eventType_id")
       .populate("admin_id");
 
     res.status(200).json({
@@ -50,29 +52,29 @@ const getAllTraditional = async (req, res) => {
 const updateTraditional = async (req, res) => {
   try {
     const { id } = req.params;
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
     const event = await traditional.findById(id);
     if (!event) {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    const images = req.files?.images
-      ? req.files.images.map((file) => file.path)
-      : event.images;
+   
+    const newImages = req.files?.images?.map((file) =>
+      file.path.replace(/\\/g, "/")
+    ) || [];
 
-    const videos = req.files?.videos
-      ? req.files.videos.map((file) => file.path)
-      : event.videos;
+    const newVideos = req.files?.videos?.map((file) =>
+      file.path.replace(/\\/g, "/")
+    ) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    
+    event.images = newImages.length > 0 ? newImages : event.images;
+    event.videos = newVideos.length > 0 ? newVideos : event.videos;
 
-    event.eventType = eventType || event.eventType;
+    
+    event.eventType_id = eventType_id || event.eventType_id;
     event.admin_id = admin_id || event.admin_id;
-    event.images = images;
-    event.videos = videos;
-    event.packages = parsedPackages || event.packages;
 
     await event.save();
 

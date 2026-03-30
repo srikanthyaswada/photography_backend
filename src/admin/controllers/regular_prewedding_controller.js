@@ -2,20 +2,19 @@ const regular = require("../models/regular_prewedding_model");
 
 const createRegularEvent = async (req, res) => {
   try {
-    const { eventType, admin_id, packages } = req.body;
+    const { eventType_id, admin_id } = req.body;
 
-    const images = req.files?.images?.map((file) => file.path) || [];
-    const videos = req.files?.videos?.map((file) => file.path) || [];
+    const images =
+      req.files?.images?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    const videos =
+      req.files?.videos?.map((file) => file.path.replace(/\\/g, "/")) || [];
 
     const newEvent = await regular.create({
-      eventType,
+      eventType_id,
       images,
       videos,
       admin_id,
-      packages: parsedPackages || [],
     });
 
     res.status(201).json({
@@ -24,6 +23,7 @@ const createRegularEvent = async (req, res) => {
       data: newEvent,
     });
   } catch (err) {
+    console.error("Error uploading regular event:", err);
     res.status(500).json({
       success: false,
       error: err.message,
@@ -35,9 +35,8 @@ const getAllRegularEvents = async (req, res) => {
   try {
     const events = await regular
       .find()
-      .populate("eventType")
-      .populate("admin_id")
-      
+      .populate("eventType_id")
+      .populate("admin_id");
 
     res.status(200).json({
       success: true,
@@ -45,81 +44,77 @@ const getAllRegularEvents = async (req, res) => {
       data: events,
     });
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error fetching regular events:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 
 const updateRegularEvent = async (req, res) => {
   try {
     const { id } = req.params;
-    const { eventType, admin_id, packages } = req.body;
+    const { type, index } = req.body;
 
     const event = await regular.findById(id);
-    if (!event) {
-      return res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
+    if (!event) return res.status(404).json({ message: "Event not found" });
+
+    let file;
+
+    if (type === "image" && req.files?.images) {
+      file = req.files.images[0];
     }
 
-    const images = req.files?.images
-      ? req.files.images.map((file) => file.path)
-      : event.images;
+    if (type === "video" && req.files?.videos) {
+      file = req.files.videos[0];
+    }
 
-    const videos = req.files?.videos
-      ? req.files.videos.map((file) => file.path)
-      : event.videos;
+    if (!file) {
+      return res.status(400).json({ message: "File missing" });
+    }
 
-    const parsedPackages =
-      typeof packages === "string" ? JSON.parse(packages) : packages;
+    const filePath = file.path.replace(/\\/g, "/");
+    const i = Number(index);
 
-    event.eventType = eventType || event.eventType;
-    event.admin_id = admin_id || event.admin_id;
-    event.images = images;
-    event.videos = videos;
-    event.packages = parsedPackages || event.packages;
+    if (type === "image") event.images[i] = filePath;
+    if (type === "video") event.videos[i] = filePath;
 
-    await event.save();
+    await event.save({ validateBeforeSave: false });
 
     res.status(200).json({
-      success: true,
-      message: "Event updated successfully",
+      message: "Updated successfully",
       data: event,
     });
+
   } catch (err) {
-    console.log("Error updating event:", err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("Error updating regular event:", err);
+    res.status(500).json({ error: err.message });
   }
 };
 
 const deleteRegularEvent = async (req, res) => {
   try {
-    const deletedEvent = await regular.findByIdAndUpdate(
-      req.params.id,
-      { status: "inactive" },
-      { new: true }
-    );
+    const { type, index } = req.body;
 
-    if (!deletedEvent) {
-      return res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
+    const event = await regular.findById(req.params.id);
+    if (!event) return res.status(404).json({ message: "Event not found" });
+
+    if (type === "image") {
+      event.images.splice(index, 1);
     }
 
+    if (type === "video") {
+      event.videos.splice(index, 1);
+    }
+
+    await event.save({ validateBeforeSave: false });
+
     res.status(200).json({
-      success: true,
-      message: "Regular event soft deleted successfully",
-      data: deletedEvent,
+      message: "Deleted successfully",
+      data: event,
     });
+
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message,
-    });
+    console.error("Error deleting regular event:", err);
+    res.status(500).json({ error: err.message });
   }
 };
 

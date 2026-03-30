@@ -70,6 +70,8 @@ const deleteEvent = async (req, res) => {
   try {
     const deleteEvent = await eventType.findByIdAndUpdate(
       req.params.id,
+       { status: "inactive" },
+  { new: true }
      
     );
 

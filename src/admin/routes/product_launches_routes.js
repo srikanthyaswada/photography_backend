@@ -11,7 +11,7 @@ const {
 const upload = require("../../middleware/uploadFile");
 
 router.post(
-  "/",
+  "/upload",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
@@ -19,10 +19,10 @@ router.post(
   createProductEvent,
 );
 
-router.get("/", getAllProductEvents);
+router.get("/get", getAllProductEvents);
 
 router.put(
-  "/:id",
+  "/update:id",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
@@ -30,6 +30,6 @@ router.put(
   updateProductEvent,
 );
 
-router.delete("/:id", deleteProductEvent);
+router.delete("/delete:id", deleteProductEvent);
 
 module.exports = router;

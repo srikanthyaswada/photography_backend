@@ -9,22 +9,22 @@ const {
 const upload = require("../../middleware/uploadFile");
 
 router.post(
-  "/",
+  "/upload",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
   ]),
   createCinematicEvent,
 );
-router.get("/", getAllCinematicEvents);
+router.get("/get", getAllCinematicEvents);
 router.put(
-  "/:id",
+  "/update/:id",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
   ]),
   updateCinematicEvent,
 );
-router.delete("/:id", deleteCinematicEvent);
+router.delete("/delete/:id", deleteCinematicEvent);
 
 module.exports = router;

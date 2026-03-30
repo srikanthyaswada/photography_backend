@@ -20,7 +20,7 @@ const createQuotation = async (req, res) => {
       });
     }
 
-    const newPackage = new Package({
+    const newQuotation = new quotation({
       mainType,
       subType,
       name,
@@ -31,18 +31,18 @@ const createQuotation = async (req, res) => {
       items
     });
 
-    const saved = await newPackage.save();
+    const saved = await newQuotation.save();
 
     res.status(201).json({
       success: true,
-      message: "Package created successfully",
+      message: "Quotation created successfully",
       data: saved
     });
 
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Error creating package",
+      message: "Error creating Quotation",
       error: error.message
     });
   }
@@ -52,7 +52,7 @@ const createQuotation = async (req, res) => {
 
  const getAllQuotations = async (req, res) => {
   try {
-    const data = await quote.find().sort({ createdAt: -1 });
+    const data = await quotation.find().sort({ createdAt: -1 });
 
     res.json({
       success: true,
@@ -72,7 +72,7 @@ const createQuotation = async (req, res) => {
 
 const getQuotationById = async (req, res) => {
   try {
-    const data = await quote.findById(req.params.id);
+    const data = await quotation.findById(req.params.id);
 
     if (!data) {
       return res.status(404).json({ message: "Not found" });
@@ -86,7 +86,7 @@ const getQuotationById = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Error fetching package"
+      message: "Error fetching Quotation"
     });
   }
 };
@@ -95,7 +95,7 @@ const getQuotationById = async (req, res) => {
 
 const updateQuotation = async (req, res) => {
   try {
-    const updated = await quote.findByIdAndUpdate(
+    const updated = await quotation.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true }
@@ -116,7 +116,7 @@ const updateQuotation = async (req, res) => {
 };
 const deleteQuotation = async (req, res) => {
   try {
-    await quote.findByIdAndDelete(req.params.id);
+    await quotation.findByIdAndDelete(req.params.id);
 
     res.json({
       success: true,

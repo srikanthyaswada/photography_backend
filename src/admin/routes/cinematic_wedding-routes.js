@@ -18,13 +18,13 @@ router.post(
 );
 router.get("/get", getAllCinematicEvents);
 router.put(
-  "/update:id",
+  "/update/:id",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
   ]),
   updateCinematicEvent,
 );
-router.delete("/delete:id", deleteCinematicEvent);
+router.delete("/delete/:id", deleteCinematicEvent);
 
 module.exports = router;

@@ -22,7 +22,7 @@ router.post(
 router.get("/get", getAllRegularEvents);
 
 router.put(
-  "/update:id",
+  "/update/:id",
   upload.fields([
     { name: "images", maxCount: 20 },
     { name: "videos", maxCount: 20 },
@@ -30,6 +30,6 @@ router.put(
   updateRegularEvent
 );
 
-router.delete("/delete:id", deleteRegularEvent);
+router.delete("/delete/:id", deleteRegularEvent);
 
 module.exports = router;

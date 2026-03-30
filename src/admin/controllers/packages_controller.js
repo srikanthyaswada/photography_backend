@@ -1,5 +1,5 @@
 const Package = require("../models/packages_model");
-
+const eventType = require("../models/event_type_model");
 
 
 const createPackage = async (req, res) => {
@@ -51,24 +51,43 @@ const getPackages = async (req, res) => {
 
 
 
-const getPackageById = async (req, res) => {
+const getPackagesByEventName = async (req, res) => {
   try {
-    const pkg = await Package.findById(req.params.id).populate("eventType_id");
+    const { event_name } = req.params;
 
-    if (!pkg) {
+    const event = await eventType.findOne({
+      event_name: { $regex: new RegExp(`^${event_name}$`, "i") }
+    });
+
+    if (!event) {
       return res.status(404).json({
         success: false,
-        message: "Package not found",
+        message: "Event not found",
+      });
+    }
+
+    const packages = await Package.find({
+      eventType_id: event._id,
+    }).populate("eventType_id");
+
+    if (!packages.length) {
+      return res.status(404).json({
+        success: false,
+        message: "No packages found for this event",
       });
     }
 
     res.status(200).json({
       success: true,
-      data: pkg,
+      data: packages,
     });
+
   } catch (err) {
-    console.log("Error fetching package:", err);
-    res.status(500).json({ success: false, error: err.message });
+    console.log("Error fetching packages:", err);
+    res.status(500).json({
+      success: false,
+      error: err.message,
+    });
   }
 };
 
@@ -132,7 +151,7 @@ const deletePackage = async (req, res) => {
 module.exports = {
   createPackage,
   getPackages,
-  getPackageById,
+  getPackagesByEventName,
   updatePackage,
   deletePackage,
 };
